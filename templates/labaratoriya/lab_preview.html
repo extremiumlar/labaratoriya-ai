@@ -1,0 +1,28 @@
+{% extends "labaratoriya/base_site.html" %}
+{% block title %}{{ lab.title }} — YASHIN METHOD{% endblock %}
+{% block content %}
+{% include "labaratoriya/_lab_methodology.html" %}
+
+<section class="rounded-2xl border border-dashed border-violet-500/40 bg-gradient-to-br from-violet-950/50 to-slate-900 p-8 text-center">
+    <p class="text-sm font-semibold uppercase tracking-wide text-violet-300">Virtual tajriba</p>
+    <h2 class="mt-2 font-display text-2xl font-bold text-white">Tez orada to‘liq interaktiv rejim</h2>
+    <p class="mx-auto mt-4 max-w-xl text-slate-400">
+        Ushbu mashg‘ulot uchun virtual laboratoriya sahifasi hozircha metodik materiallar va jihozlar ro‘yxati bilan ta’minlangan.
+        To‘liq simulyatsiya loyiha yangilanishlarida qo‘shiladi.
+    </p>
+    <div class="mt-6 flex flex-wrap justify-center gap-3">
+        <a href="/labs/" class="rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-500">Barcha mashg‘ulotlar</a>
+        <a href="/feedback/?lab={{ lab.id }}" class="rounded-xl border border-white/20 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10">Bu mavzu bo‘yicha fikr</a>
+    </div>
+</section>
+
+<div class="only-teacher mt-8 rounded-2xl border border-white/10 bg-white/5 p-6">
+    <h3 class="font-display text-lg font-bold text-white">Sinfdan keyingi qayd (o‘qituvchi)</h3>
+    <p class="mt-2 text-sm text-slate-400">
+        Guruh, sana va o‘tgan mashg‘ulot natijalarini jurnal yoki platformangizga ko‘chiring. Bu yerda faqat eslatma — ma’lumotlar serverda saqlanmaydi.
+    </p>
+    <textarea rows="3" class="mt-3 w-full rounded-lg border border-white/10 bg-slate-950/50 px-3 py-2 text-slate-200" placeholder="Qaysi sinf, qachon, qisqa eslatma..."></textarea>
+</div>
+
+{% include "labaratoriya/_lab_conclusion.html" %}
+{% endblock %}

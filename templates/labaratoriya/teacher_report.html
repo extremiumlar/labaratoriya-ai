@@ -1,0 +1,28 @@
+{% extends "labaratoriya/base_site.html" %}
+{% block title %}Statistika — admin{% endblock %}
+{% block content %}
+<h1 class="font-display text-2xl font-bold text-white">So‘nggi fikrlar va sahifa ochilishlari</h1>
+<p class="text-slate-400">Faqat admin uchun.</p>
+
+<h2 class="mt-8 text-lg font-semibold text-violet-300">Fikr-mulohaza</h2>
+<ul class="mt-4 space-y-2 text-sm text-slate-300">
+    {% for f in feedback_list %}
+    <li class="rounded-lg border border-white/10 bg-slate-900/50 p-3">
+        <strong>#{{ f.id }}</strong> · {{ f.role }} · {{ f.created_at|date:"Y-m-d H:i" }}
+        {% if f.lab_slug %}· <code class="text-violet-400">{{ f.lab_slug }}</code>{% endif %}
+        <p class="mt-1 text-slate-400">{{ f.message|truncatewords:40 }}</p>
+    </li>
+    {% empty %}
+    <li>Hozircha yozuv yo‘q.</li>
+    {% endfor %}
+</ul>
+
+<h2 class="mt-10 text-lg font-semibold text-violet-300">Sahifa ochilishlari (namuna)</h2>
+<ul class="mt-4 space-y-1 font-mono text-xs text-slate-500">
+    {% for h in hits %}
+    <li>{{ h.path }} — {{ h.created_at|date:"Y-m-d H:i:s" }}</li>
+    {% empty %}
+    <li>Ma’lumot yo‘q.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

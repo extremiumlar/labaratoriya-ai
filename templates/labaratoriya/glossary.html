@@ -1,0 +1,14 @@
+{% extends "labaratoriya/base_site.html" %}
+{% block title %}Fan terminlari lug‘ati — YASHIN METHOD{% endblock %}
+{% block content %}
+<h1 class="font-display text-3xl font-bold text-white">Qisqa lug‘at</h1>
+<p class="mt-2 text-slate-400">7-sinf fizikasi bo‘yicha tanish terminlar (namuna).</p>
+<dl class="mt-8 space-y-6">
+    {% for item in terms %}
+    <div class="rounded-2xl border border-white/10 bg-slate-900/50 p-5">
+        <dt class="font-display text-lg font-semibold text-violet-300">{{ item.term }}</dt>
+        <dd class="mt-2 text-slate-300">{{ item.def }}</dd>
+    </div>
+    {% endfor %}
+</dl>
+{% endblock %}

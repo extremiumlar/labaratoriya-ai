@@ -1,0 +1,11 @@
+# --- Muhit va maxfiy ---
+.env
+.env.*
+!.env.example
+
+# --- Python ---
+.venv/
+venv/
+env/
+__pycache__/
+local_settings.py

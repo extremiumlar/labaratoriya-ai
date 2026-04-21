@@ -1,0 +1,46 @@
+{% extends "labaratoriya/base_site.html" %}
+{% block title %}Fikr-mulohaza — YASHIN METHOD{% endblock %}
+{% block content %}
+<h1 class="font-display text-3xl font-bold text-white">Fikr va takliflar</h1>
+<p class="mt-2 max-w-xl text-slate-400">Loyiha yoki aniq laboratoriya bo‘yicha fikringizni yozing. Ma’lumotlar loyiha jamoasi uchun saqlanadi.</p>
+
+<form method="post" class="mt-8 max-w-xl space-y-4">
+    {% csrf_token %}
+    {{ form.lab_slug }}
+    <div>
+        <label class="block text-sm font-medium text-slate-300">Ism</label>
+        {{ form.name }}
+    </div>
+    <div>
+        <label class="block text-sm font-medium text-slate-300">Email</label>
+        {{ form.email }}
+    </div>
+    <div>
+        <label class="block text-sm font-medium text-slate-300">Rolingiz</label>
+        {{ form.role }}
+    </div>
+    <div>
+        <label class="block text-sm font-medium text-slate-300">Xabar</label>
+        {{ form.message }}
+    </div>
+    <button type="submit" class="rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-6 py-3 font-semibold text-white shadow-lg hover:brightness-110">
+        Yuborish
+    </button>
+</form>
+
+<style>
+    .form-input {
+        margin-top: 0.25rem;
+        width: 100%;
+        border-radius: 0.5rem;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(2, 6, 23, 0.5);
+        padding: 0.5rem 0.75rem;
+        color: #e2e8f0;
+    }
+    .form-input:focus {
+        outline: 2px solid rgba(139, 92, 246, 0.5);
+        outline-offset: 0;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "labaratoriya/base_site.html" %}
+{% load static %}
+{% block title %}{{ lab.title }} — YASHIN METHOD{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'labaratoriya/lab_detail.css' %}?v=10">
+{% endblock %}
+{% block content %}
+{% include "labaratoriya/_lab_methodology.html" %}
+
+<div class="lab-simulation-root lab-panel-read shadow-2xl ring-1 ring-slate-300/20">
+    <header class="lab-header">
+        <a href="/labs/">← Laboratoriyalar</a>
+        <h1>{{ lab.title }}</h1>
+        <p>Katta laboratoriya sahnasi: kantenerni ushlab chayqating, o‘lchovlarni kuzating.</p>
+    </header>
+    <main class="lab-main">
+        <section class="panel text-slate-900 [&_p]:text-slate-900 [&_h2]:text-slate-950" style="color:#0f172a">
+            <h2>Qo'lda tajriba</h2>
+            <p>Tepada turgan kantenerni sichqoncha bilan ushlab o'ng-chapga chayqating.</p>
+            <p>Qayiqcha suv tebranishiga javob berib inersiya ta'sirida kechikib harakatlanadi.</p>
+            <div class="readout">
+                <p id="mechContainerPos">Kantener siljishi: 0.0 sm</p>
+                <p id="mechBoatLag">Qayiqcha nisbiy siljishi: 0.0 sm</p>
+                <p id="mechAccel">Taxminiy tezlanish: 0.00 m/s²</p>
+            </div>
+            <button id="resetMechanics">Qayta boshlash</button>
+            <p id="mechanicsStatus" class="status"></p>
+        </section>
+        <section id="mechanicsLab" class="lab-scene mechanics-scene"></section>
+    </main>
+</div>
+
+{% include "labaratoriya/_lab_conclusion.html" %}
+{% include "labaratoriya/_lab_panel_readability.html" %}
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'labaratoriya/mechanics.js' %}?v=10"></script>
+{% endblock %}

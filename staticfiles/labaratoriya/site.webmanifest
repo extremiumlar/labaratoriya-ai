@@ -1,0 +1,10 @@
+{
+  "name": "YASHIN METHOD — 7-sinf fizikasi",
+  "short_name": "YASHIN METHOD",
+  "description": "Virtual laboratoriya va metodik qo'llab-quvvatlash",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#0f172a",
+  "lang": "uz"
+}

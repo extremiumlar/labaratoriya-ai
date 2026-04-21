@@ -1,0 +1,59 @@
+{% extends "labaratoriya/base_site.html" %}
+{% load static %}
+{% block title %}{{ lab.title }} — YASHIN METHOD{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'labaratoriya/lab_detail.css' %}?v=6">
+{% endblock %}
+{% block content %}
+{% include "labaratoriya/_lab_methodology.html" %}
+
+<div class="lab-simulation-root lab-root--optics lab-panel-read shadow-2xl ring-1 ring-slate-300/20">
+    <header class="lab-header">
+        <a href="/labs/">← Laboratoriyalar</a>
+        <h1>{{ lab.title }}</h1>
+        <p>Nur yo'nalishi, fokus va tekis chiziqli tarqalishni realroq sxemada toping.</p>
+    </header>
+    <main class="lab-main lab-main--optics">
+        <section id="opticsLab" class="lab-scene optics-scene" aria-label="Optik tajriba maydoni"></section>
+        <section class="panel text-slate-900 [&_p]:text-slate-900 [&_h2]:text-slate-950" style="color:#0f172a">
+            <h2>Boshqaruv</h2>
+            <button id="ignite">Shamni yoqish</button>
+            <p>Lupa va ekranni sahnaning o'zida ushlab suring. Slayder ishlatilmaydi.</p>
+            <div class="readout">
+                <p id="objectDist">Obyekt masofasi (do): 0 sm</p>
+                <p id="imageDist">Hisoblangan tasvir masofasi (di): 0 sm</p>
+                <p id="focalLengthOut">Fokus masofasi (f): — sm</p>
+                <p id="magOut">Kattalashtirish (Γ): —</p>
+                <p id="focusError">Fokus xatoligi: 0 sm</p>
+            </div>
+            <p class="optics-formula-hint">Yupqa linza: <span class="font-mono">1/f = 1/d<sub>o</sub> + 1/d<sub>i</sub></span> (f, d<sub>o</sub>, d<sub>i</sub> bir xil birlikda).</p>
+            <button type="button" id="snapOpticsFocus" class="opt-snap-btn" disabled>Ekranni fokusga tiklash</button>
+            <button id="resetOptics">Qayta boshlash</button>
+            <p id="opticsStatus" class="status"></p>
+        </section>
+    </main>
+</div>
+
+{% include "labaratoriya/_lab_conclusion.html" %}
+{% include "labaratoriya/_lab_panel_readability.html" %}
+
+<style>
+/* Optika: yuqorida to‘liq kenglikdagi sahna, pastda boshqaruv */
+.lab-main.lab-main--optics {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto auto !important;
+    max-width: 100%;
+}
+#opticsLab.optics-scene {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+}
+.lab-main.lab-main--optics .panel {
+    max-width: 100%;
+}
+</style>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'labaratoriya/optics.js' %}?v=6"></script>
+{% endblock %}

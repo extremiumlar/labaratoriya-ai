@@ -1,0 +1,19 @@
+<section id="conclusion" class="mt-8 rounded-2xl border border-white/10 bg-slate-900/40 p-6 print:border-0 print:bg-white print:text-black">
+    <h2 class="font-display text-xl font-bold text-white print:text-black">Laboratoriya xulosasi (protokol)</h2>
+    <p class="mt-2 text-sm text-slate-400 print:text-slate-700">
+        Quyidagi maydonni to‘ldiring va chop etish uchun brauzer menyusidan «Print»dan foydalaning.
+    </p>
+    <div class="mt-4 space-y-3 print:text-black">
+        <label class="block text-sm font-medium text-slate-300 print:text-black">Tajriba nomi</label>
+        <input type="text" class="w-full rounded-lg border border-white/10 bg-slate-950/50 px-3 py-2 text-slate-200 print:border print:bg-white print:text-black" value="{{ lab.title }}" readonly>
+
+        <label class="block text-sm font-medium text-slate-300 print:text-black">Kuzatuvlar va hisob-kitob</label>
+        <textarea rows="5" class="w-full rounded-lg border border-white/10 bg-slate-950/50 px-3 py-2 text-slate-200 print:border print:bg-white print:text-black" placeholder="Bu yerga o‘lchovlar, jadval va hisoblashlarni yozing..."></textarea>
+
+        <label class="block text-sm font-medium text-slate-300 print:text-black">Xulosa</label>
+        <textarea rows="4" class="w-full rounded-lg border border-white/10 bg-slate-950/50 px-3 py-2 text-slate-200 print:border print:bg-white print:text-black" placeholder="Nima o‘rgandingiz? Nazariyaga bog‘lang..."></textarea>
+    </div>
+    <button type="button" onclick="window.print()" class="mt-4 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-500 print:hidden">
+        Chop etish / PDF saqlash
+    </button>
+</section>

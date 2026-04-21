@@ -1,0 +1,43 @@
+{% extends "labaratoriya/base_site.html" %}
+{% load static %}
+{% block title %}{{ lab.title }} — YASHIN METHOD{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'labaratoriya/lab_detail.css' %}?v=8">
+{% endblock %}
+{% block content %}
+{% include "labaratoriya/_lab_methodology.html" %}
+
+<div class="lab-simulation-root lab-panel-read shadow-2xl ring-1 ring-slate-300/20">
+    <header class="lab-header">
+        <a href="/labs/">← Laboratoriyalar</a>
+        <h1>{{ lab.title }}</h1>
+        <p>Ishqalanish, tortilish va itarilishni katta sahnada qo'lda tekshiring.</p>
+    </header>
+    <main class="lab-main">
+        <section class="panel text-slate-900 [&_p]:text-slate-900 [&_h2]:text-slate-950 [&_label]:text-slate-900" style="color:#0f172a">
+            <h2>Boshqaruv</h2>
+            <label for="rodMaterial">Tayoqcha materiali</label>
+            <select id="rodMaterial">
+                <option value="ebonite">Ebonit/plastik</option>
+                <option value="glass">Shisha</option>
+            </select>
+            <p>Tayoqchani mato ustida oldinga-orqaga sudrang. Ishqalanish shu harakat orqali yig'iladi.</p>
+            <div class="readout">
+                <p id="chargeLevel">Tayoqcha zaryadi: 0%</p>
+                <p id="ballState">Shar holati: neytral</p>
+                <p id="fieldStrength">Maydon kuchi: 0.00 (nisbiy)</p>
+            </div>
+            <button id="discharge">Zaryadni tushirish</button>
+            <p id="rubInfo">Ishqalash: 0 / 8</p>
+            <p id="electricStatus" class="status"></p>
+        </section>
+        <section id="electricLab" class="lab-scene electric-scene"></section>
+    </main>
+</div>
+
+{% include "labaratoriya/_lab_conclusion.html" %}
+{% include "labaratoriya/_lab_panel_readability.html" %}
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'labaratoriya/electricity.js' %}?v=9"></script>
+{% endblock %}

@@ -1,11 +1,108 @@
-# --- Muhit va maxfiy ---
+# ============================================================
+# Repoga TUSHIRILMASIN / ishlatilmasin (mahalliy, maxfiy, chiqindi)
+# ============================================================
+
+# --- Maxfiy sozlamalar (kalitlar, parollar) ---
 .env
 .env.*
 !.env.example
+local_settings.py
 
-# --- Python ---
+# --- Python: virtualenv va kesh ---
 .venv/
 venv/
 env/
+ENV/
 __pycache__/
-local_settings.py
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# --- Paket / build chiqindilari ---
+*.egg-info/
+.eggs/
+*.egg
+dist/
+build/
+pip-log.txt
+pip-wheel-metadata/
+
+# --- Django: mahalliy ma’lumotlar bazasi va loglar ---
+# db.sqlite3 — odatda repoda bo‘lmasin (har doim klonlaganda migrate qilinadi)
+db.sqlite3
+*.sqlite3
+# SQLite ishlaganda paydo bo‘ladigan vaqtinchalik fayllar
+*.sqlite3-shm
+*.sqlite3-wal
+*.sqlite3-journal
+*.db-shm
+*.db-wal
+*.log
+logs/
+
+# collectstatic chiqishi (loyihada staticfiles/ bor — deploy keshi, repoga kerak emas)
+staticfiles/
+
+# Foydalanuvchi yuklamalari (productionda alohida disk/S3)
+media/
+
+# Django cache sessiyasi (file backend bo‘lsa)
+django_cache/
+
+# --- Test / sifat vositalari ---
+.pytest_cache/
+.tox/
+.nox/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.hypothesis/
+coverage.xml
+*.cover
+
+# --- IDE / tahrirlovchi ---
+.idea/
+.vscode/
+# Cursor — loyiha ichidagi mahalliy qoidalar/skriptlar (agar bo‘lsa)
+.cursor/
+*.swp
+*.swo
+*~
+
+# --- OS arxivi fayllar ---
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# --- NPM (agar keyin frontend qo‘shilsa; lock fayllarni commit qiling) ---
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# --- Paket menejerlari — mahalliy kesh ---
+.pip-cache/
+.pypoetry/
+.poetry/
+.uv/
+
+# --- Maxfiy kalit / sertifikat (tasodifiy commitdan saqlash) ---
+*.pem
+*.key
+secrets/
+credentials.json
+
+# --- Git merge / diff qoldiqlari ---
+*.orig
+*.rej
+
+# --- Profiling va vaqtinchalik ---
+*.prof
+
+# --- Boshqa ---
+*.bak
+*.tmp
+*.temp

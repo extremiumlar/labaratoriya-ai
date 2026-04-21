@@ -14,40 +14,21 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
+from decouple import config
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 load_dotenv(BASE_DIR / ".env")
 
-
-def _env_bool(key: str, default: bool = False) -> bool:
-    val = os.environ.get(key)
-    if val is None:
-        return default
-    return val.strip().lower() in ("1", "true", "yes", "on")
-
-
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-SECRET_KEY = os.environ.get(
-    "SECRET_KEY",
-    "django-insecure-dev-only-change-me",
-)
+SECRET_KEY = config("SECRET_KEY")
 
-DEBUG = _env_bool("DEBUG", False)
+DEBUG = config("DEBUG", default=False, cast=bool)
 
-ALLOWED_HOSTS = [
-    h.strip()
-    for h in (os.environ.get("ALLOWED_HOSTS") or "").split(",")
-    if h.strip()
-]
-if DEBUG and not ALLOWED_HOSTS:
-    ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
-
-
-# Application definition
+ALLOWED_HOSTS = ["agroimkoniyat.uz", "www.agroimkoniyat.uz", "127.0.0.1"]
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -154,3 +135,5 @@ STATICFILES_FINDERS = [
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+
+

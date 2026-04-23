@@ -37,7 +37,7 @@ SECRET_KEY = config("SECRET_KEY")
 
 DEBUG = config("DEBUG", default=False, cast=bool)
 
-ALLOWED_HOSTS = ["agroimkoniyat.uz", "www.agroimkoniyat.uz", "127.0.0.1"]
+ALLOWED_HOSTS = ["labaratoriya-ai.uz", "www.labaratoriya-ai.uz", 'agroimkoniyat.uz' , 'www.agroimkoniyat.uz', "127.0.0.1"]
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -47,10 +47,12 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'labaratoriya',
+    'whitenoise.runserver_nostatic',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -88,7 +90,7 @@ _sqlite = Path(_sqlite_path)
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': _sqlite if _sqlite.is_absolute() else BASE_DIR / _sqlite_path,
+        'NAME': BASE_DIR / 'DB.sqlite3',
     }
 }
 
@@ -115,9 +117,9 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
 
-LANGUAGE_CODE = os.environ.get("LANGUAGE_CODE", "en-us")
+LANGUAGE_CODE = config("LANGUAGE_CODE", "en-us")
 
-TIME_ZONE = os.environ.get("TIME_ZONE", "UTC")
+TIME_ZONE = config("TIME_ZONE", "UTC")
 
 USE_I18N = True
 
@@ -128,16 +130,19 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = '/static/'
-
-STATIC_ROOT = BASE_DIR / 'staticfiles'
-STATICFILES_DIRS = [
-    BASE_DIR / 'static',
-]
+STATIC_ROOT = '/home/djangomo/labaratoriya-ai.uz/django/staticfiles/'
+STATICFILES_DIRS = ('/home/djangomo/labaratoriya-ai.uz/django/static')
+# STATIC_ROOT = BASE_DIR / 'staticfiles'
+# STATICFILES_DIRS = [
+#     BASE_DIR / 'static',
+# ]
 STATICFILES_FINDERS = [
     'django.contrib.staticfiles.finders.FileSystemFinder',
     'django.contrib.staticfiles.finders.AppDirectoriesFinder',
 ]
 
+MEDIA = 'media/'
+MEDIA_ROOT = '/home/djangomo/labaratoriya-ai.uz/django/media'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

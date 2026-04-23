@@ -1,0 +1,569 @@
+{% extends "labaratoriya/base_site.html" %}
+{% load static %}
+{% block title %}{{ lab.title }} — Labaratoriya-AI.uz{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'labaratoriya/lab_detail.css' %}?v=12">
+{% endblock %}
+{% block content %}
+{% include "labaratoriya/_lab_methodology.html" %}
+
+<section class="mb-6 ym-national-card rounded-2xl border border-white/10 bg-gradient-to-r from-slate-900/85 via-blue-950/55 to-slate-900/85 p-5 text-slate-100">
+    <h2 class="font-display text-xl font-bold">Amaliy laboratoriya mashg'uloti</h2>
+    <p class="mt-2 text-sm leading-6">
+        Interfeys orqali tajribani bosqichma-bosqich bajaring va natijalarni tekshiring.
+    </p>
+</section>
+
+<div class="lab-simulation-root lab-panel-read shadow-2xl ring-1 ring-slate-300/20">
+    <header class="lab-header">
+        <a href="/labs/">← Laboratoriyalar</a>
+        <h1>{{ lab.title }}</h1>
+        <p>PhET simulyatorida zanjir yig'ing, o'lchov qiling va natijani saqlang.</p>
+    </header>
+    <main class="lab-main lab-main--phet">
+        <section class="panel phet-control-panel text-slate-900 [&_p]:text-slate-900 [&_h2]:text-slate-950 [&_label]:text-slate-900" style="color:#0f172a">
+            <h2>Boshqaruv va hisobot</h2>
+            <div class="lab-steps">
+                <p class="mb-1"><strong>Qadamlar (lampani yoqish)</strong> — ketma-ket bajaring:</p>
+                <p class="text-xs text-slate-600 mb-2">Tayyorlik (model bo‘yicha, pastdagi 4 tekshiruv): <strong id="phetStepsDone">0/4</strong></p>
+                <ol class="list-decimal pl-5 space-y-2 text-sm leading-relaxed">
+                    <li data-step>Simulyator yuklangach «Laboratoriya» tugmasini bosing — ish maydoni ochiladi.</li>
+                    <li data-step>Jihozlar panelidan galvanik element (manba), elektr lampa va simni tanlab maydonga chiqaring.</li>
+                    <li data-step>Lampa bilan manbani joylashtiring; ularni bir-biriga ulash uchun kamida ikki bo‘lak sim ishlating.</li>
+                    <li data-step>Batareya polar uchlari (+/–) va lampa uchlari simlar bilan yopiq kontur tashkil qiladigan qilib ulang (ochiq uch qolmasin).</li>
+                    <li data-step>Zanjir yopiq va tok oqsa lampa yonadi; tekshirish uchun «Tokni ko‘rsatish» yoki elektronlar rejimidan foydalanishingiz mumkin.</li>
+                    <li data-step>Quyidagi avtomatik tekshiruvlar «ha» bo‘lgach «Holatni tekshirish», keyin «Natijani saqlash» tugmalaridan foydalaning.</li>
+                </ol>
+            </div>
+            <div class="lab-check mt-3">
+                <p class="mb-2 text-sm">Tekshiruv simulyatsiya ichidagi harakatlardan avtomatik olinadi.</p>
+                <ul class="text-xs space-y-1">
+                    <li>Galvanik element (maydonda): <strong id="phetCheckBattery">yo'q</strong></li>
+                    <li>Elektr lampa (maydonda): <strong id="phetCheckLamp">yo'q</strong></li>
+                    <li>Kamida 2 ta sim (maydonda): <strong id="phetCheckWires">yo'q</strong></li>
+                    <li>Ampermetr (maydonda): <strong id="phetCheckAmmeter">yo'q</strong></li>
+                    <li>Voltmetr (maydonda): <strong id="phetCheckVoltmeter">yo'q</strong></li>
+                    <li>Ampermetr bilan tok o'lchangan: <strong id="phetCheckAmmeterWork">yo'q</strong></li>
+                    <li>Voltmetr bilan kuchlanish o'lchangan: <strong id="phetCheckVoltmeterWork">yo'q</strong></li>
+                    <li>Lampa yoniq (model bo'yicha): <strong id="phetCheckLit">yo'q</strong></li>
+                </ul>
+                <button id="phetCheckBtn" type="button">Holatni tekshirish</button>
+                <p id="phetCheckResult" class="status"></p>
+            </div>
+            {% if quiz_questions %}
+            <div class="lab-quiz mt-4 border-t border-slate-200 pt-4 text-slate-900">
+                <h3 class="text-sm font-semibold text-slate-950 mb-3">Oddiy savollar</h3>
+                {% for q in quiz_questions %}
+                <fieldset class="mb-4 text-sm" data-quiz-question="{{ q.id }}">
+                    <legend class="mb-2 font-medium text-slate-900">{{ forloop.counter }}. {{ q.prompt }}</legend>
+                    <ul class="space-y-1.5 list-none pl-0 m-0">
+                        {% for opt in q.options %}
+                        <li>
+                            <label class="flex gap-2 cursor-pointer items-start">
+                                <input type="radio" name="quiz_{{ q.id }}" value="{{ opt.id }}" class="mt-1 shrink-0">
+                                <span>{{ opt.label }}</span>
+                            </label>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </fieldset>
+                {% endfor %}
+            </div>
+            {% endif %}
+            <div class="lab-save mt-3">
+                <input id="phetStudentName" type="text" placeholder="O'quvchi ismi">
+                <div class="grid gap-2 sm:grid-cols-3 mt-2">
+                    <input id="phetSchoolName" type="text" placeholder="Maktab (masalan 12-maktab)">
+                    <input id="phetClassName" type="text" placeholder="Sinf (masalan 7-A)">
+                    <input id="phetGroupName" type="text" placeholder="Guruh (masalan 2-guruh)">
+                </div>
+                <input id="phetNote" type="text" placeholder="Qisqa xulosa (Gemini baholashi uchun majburiy, kamida ~20 belgi)" autocomplete="off">
+                <button id="phetSaveBtn" type="button">Natijani saqlash</button>
+                <p id="phetSaveResult" class="status"></p>
+                <div
+                    id="phetGeminiGradeBox"
+                    class="mt-3 hidden rounded-lg border border-violet-200 bg-violet-50/90 p-3 text-sm text-slate-900"
+                    aria-live="polite"
+                >
+                    <div class="font-semibold text-violet-950 mb-2">Gemini — xulosa bahosi (test ko‘rinishi)</div>
+                    <ul class="space-y-1 list-none m-0 p-0 text-sm">
+                        <li>
+                            Xulosa sifati (Gemini 0–100):
+                            <strong id="phetGeminiScore100">—</strong>
+                        </li>
+                        <li>
+                            Yakuniy ballga qo‘shilgan ulush (max 20):
+                            <strong id="phetGeminiSummaryPts">—</strong>
+                        </li>
+                        <li id="phetGeminiModelRow" class="text-slate-600 text-xs">
+                            Model: <span id="phetGeminiModel">—</span>
+                        </li>
+                        <li id="phetGeminiExplainWrap" class="hidden mt-2 pt-2 border-t border-violet-200">
+                            <div class="text-xs font-medium text-violet-900 mb-1">
+                                Ball haqida (Gemini tushuntirish):
+                            </div>
+                            <p
+                                id="phetGeminiExplain"
+                                class="text-sm leading-relaxed text-slate-800 whitespace-pre-wrap"
+                            ></p>
+                        </li>
+                        <li id="phetGeminiErrRow" class="text-amber-900 text-xs hidden"></li>
+                    </ul>
+                </div>
+                <div
+                    id="phetRankBox"
+                    class="mt-3 hidden rounded-lg border border-emerald-200 bg-emerald-50/90 p-3 text-sm text-slate-900"
+                    aria-live="polite"
+                >
+                    <div class="font-semibold text-emerald-900 mb-2">Shaxsiy reyting</div>
+                    <p id="phetRankText" class="text-sm leading-relaxed"></p>
+                    <a id="phetRankLink" href="/stats/student/" class="text-xs text-emerald-800 underline hidden">Batafsil statistika sahifasi</a>
+                </div>
+                <div id="phetQuizFeedback" class="mt-3 space-y-3 text-sm hidden" aria-live="polite"></div>
+            </div>
+        </section>
+        <section class="phet-embed-shell">
+            <iframe
+                id="phetFrame"
+                src="{% static 'labaratoriya/phet/circuit-construction-kit-dc_all.html' %}?locale=uz&embed=1&v=26"
+                title="PhET Circuit Construction Kit: DC"
+                loading="eager"
+                allowfullscreen
+                referrerpolicy="no-referrer"
+            ></iframe>
+        </section>
+    </main>
+</div>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+(() => {
+    function getCsrfToken() {
+        const m = document.cookie.match(/(?:^|;)\s*csrftoken=([^;]+)/);
+        return m ? decodeURIComponent(m[1]) : "";
+    }
+
+    const stepDoneText = document.getElementById("phetStepsDone");
+    const resultEl = document.getElementById("phetCheckResult");
+    const saveResultEl = document.getElementById("phetSaveResult");
+    const studentNameEl = document.getElementById("phetStudentName");
+    const schoolNameEl = document.getElementById("phetSchoolName");
+    const classNameEl = document.getElementById("phetClassName");
+    const groupNameEl = document.getElementById("phetGroupName");
+    const noteEl = document.getElementById("phetNote");
+
+    const frameEl = document.getElementById("phetFrame");
+    const checkBatteryEl = document.getElementById("phetCheckBattery");
+    const checkLampEl = document.getElementById("phetCheckLamp");
+    const checkWiresEl = document.getElementById("phetCheckWires");
+    const checkAmmeterEl = document.getElementById("phetCheckAmmeter");
+    const checkVoltmeterEl = document.getElementById("phetCheckVoltmeter");
+    const checkAmmeterWorkEl = document.getElementById("phetCheckAmmeterWork");
+    const checkVoltmeterWorkEl = document.getElementById("phetCheckVoltmeterWork");
+    const checkLitEl = document.getElementById("phetCheckLit");
+
+    let lastSummary = null;
+    let lastCheck = null;
+
+    function updateSteps(done) {
+        if (stepDoneText) stepDoneText.textContent = `${done}/4`;
+    }
+
+    function applySummary(summary) {
+        lastSummary = summary;
+        if (!summary) return;
+
+        if (!summary.simReady) {
+            if (checkBatteryEl) checkBatteryEl.textContent = "—";
+            if (checkLampEl) checkLampEl.textContent = "—";
+            if (checkWiresEl) checkWiresEl.textContent = "—";
+            if (checkAmmeterEl) checkAmmeterEl.textContent = "—";
+            if (checkVoltmeterEl) checkVoltmeterEl.textContent = "—";
+            if (checkAmmeterWorkEl) checkAmmeterWorkEl.textContent = "—";
+            if (checkVoltmeterWorkEl) checkVoltmeterWorkEl.textContent = "—";
+            if (checkLitEl) checkLitEl.textContent = "—";
+            updateSteps(0);
+            resultEl.textContent = "PhET yuklanmoqda…";
+            return;
+        }
+
+        if (!summary.circuitReadable) {
+            if (checkBatteryEl) checkBatteryEl.textContent = "yo'q";
+            if (checkLampEl) checkLampEl.textContent = "yo'q";
+            if (checkWiresEl) checkWiresEl.textContent = "yo'q";
+            if (checkAmmeterEl) checkAmmeterEl.textContent = "yo'q";
+            if (checkVoltmeterEl) checkVoltmeterEl.textContent = "yo'q";
+            if (checkAmmeterWorkEl) checkAmmeterWorkEl.textContent = "yo'q";
+            if (checkVoltmeterWorkEl) checkVoltmeterWorkEl.textContent = "yo'q";
+            if (checkLitEl) checkLitEl.textContent = "yo'q";
+            updateSteps(0);
+            resultEl.textContent =
+                "Avval simulyatsiyada «Laboratoriya» yoki «Kirish» ni tanlang — zanjir maydoni ochilguncha tekshiruv boshlanmaydi.";
+            return;
+        }
+
+        const hasBattery = summary.batteries > 0;
+        const hasLamp = summary.lightBulbs > 0;
+        const hasWires = summary.wires >= 2;
+        const hasAmmeter = (summary.ammeters || 0) > 0;
+        const hasVoltmeter = (summary.voltmeters || 0) > 0;
+        const amWorking = !!(summary.ammeterUsed ?? summary.ammeterWorking);
+        const vmWorking = !!(summary.voltmeterUsed ?? summary.voltmeterWorking);
+        const lit = summary.lampIsOn;
+        if (checkBatteryEl) checkBatteryEl.textContent = hasBattery ? "ha" : "yo'q";
+        if (checkLampEl) checkLampEl.textContent = hasLamp ? "ha" : "yo'q";
+        if (checkWiresEl) checkWiresEl.textContent = hasWires ? "ha" : "yo'q";
+        if (checkAmmeterEl) checkAmmeterEl.textContent = hasAmmeter ? "ha" : "yo'q";
+        if (checkVoltmeterEl) checkVoltmeterEl.textContent = hasVoltmeter ? "ha" : "yo'q";
+        if (checkAmmeterWorkEl) checkAmmeterWorkEl.textContent = amWorking ? "ha" : "yo'q";
+        if (checkVoltmeterWorkEl) checkVoltmeterWorkEl.textContent = vmWorking ? "ha" : "yo'q";
+        if (checkLitEl) checkLitEl.textContent = lit ? "ha" : "yo'q";
+        const rawDone = [hasBattery, hasLamp, hasWires, lit].filter(Boolean).length;
+        updateSteps(Math.min(4, rawDone));
+        resultEl.textContent = "Zanjir modeli ulandi — komponentlarni joylashtiring.";
+    }
+
+    window.addEventListener("message", (event) => {
+        const data = event.data;
+        if (!data || data.source !== "phet-cck-model") return;
+        if (event.source !== frameEl.contentWindow) return;
+        applySummary(data.summary);
+    });
+
+    function runChecks() {
+        const s = lastSummary;
+        if (!s) {
+            lastCheck = null;
+            resultEl.textContent = "Ma'lumot kelmadi. Sahifani yangilang (Ctrl+F5).";
+            return;
+        }
+        if (!s.simReady) {
+            lastCheck = null;
+            resultEl.textContent = "PhET hali yuklanmoqda. Bir oz kuting.";
+            return;
+        }
+        if (!s.circuitReadable) {
+            lastCheck = null;
+            resultEl.textContent =
+                "Zanjir modeli yo'q: avval «Laboratoriya» yoki «Kirish» rejimiga kiring (tanlov ekranidasiz).";
+            return;
+        }
+        const hasBattery = s.batteries > 0;
+        const hasLamp = s.lightBulbs > 0;
+        const hasWires = s.wires >= 2;
+        const hasAmmeter = (s.ammeters || 0) > 0;
+        const hasVoltmeter = (s.voltmeters || 0) > 0;
+        const amWorking = !!(s.ammeterUsed ?? s.ammeterWorking);
+        const vmWorking = !!(s.voltmeterUsed ?? s.voltmeterWorking);
+        const lit = s.lampIsOn;
+        const passed = hasBattery && hasLamp && hasWires && lit;
+        const rawDone = [hasBattery, hasLamp, hasWires, lit].filter(Boolean).length;
+        const stepsDone = Math.min(4, rawDone);
+        updateSteps(stepsDone);
+        resultEl.textContent = passed
+            ? "Tekshiruv: zanjirda manba, 2 sim, lampa va lampa yonishi model bo'yicha tasdiqlandi."
+            : "To'liq emas: maydonda batareya, kamida 2 sim, lampa va lampa yonishi kerak.";
+        if (hasAmmeter || hasVoltmeter) {
+            const meterMsg = ` O'lchov: ampermetr bilan tok ${amWorking ? "o'lchangan" : "o'lchanmagan"}, voltmetr bilan kuchlanish ${vmWorking ? "o'lchangan" : "o'lchanmagan"}.`;
+            resultEl.textContent += meterMsg;
+        }
+        lastCheck = {
+            passed,
+            stepsDone,
+            modelSummary: s,
+            rules: { hasBattery, hasLamp, hasWires, hasAmmeter, hasVoltmeter, amWorking, vmWorking, lit },
+        };
+    }
+
+    document.getElementById("phetCheckBtn")?.addEventListener("click", runChecks);
+
+    function collectQuizResponses() {
+        const out = {};
+        document.querySelectorAll("[data-quiz-question]").forEach((fs) => {
+            const qid = fs.getAttribute("data-quiz-question");
+            const picked = fs.querySelector('input[type="radio"]:checked');
+            if (qid && picked) out[qid] = picked.value;
+        });
+        return out;
+    }
+
+    function quizFullyAnswered() {
+        const ids = [...document.querySelectorAll("[data-quiz-question]")].map((el) =>
+            el.getAttribute("data-quiz-question"),
+        );
+        if (ids.length === 0) return true;
+        const r = collectQuizResponses();
+        return ids.every((id) => r[id]);
+    }
+
+    document.getElementById("phetSaveBtn")?.addEventListener("click", async () => {
+        if (!studentNameEl?.value.trim()) {
+            saveResultEl.textContent = "Ism kiriting.";
+            studentNameEl?.focus();
+            return;
+        }
+        if (!lastCheck) {
+            saveResultEl.textContent = "Avval «Holatni tekshirish» ni bosing.";
+            return;
+        }
+        if (!quizFullyAnswered()) {
+            saveResultEl.textContent = "Barcha savollarga javob bering.";
+            return;
+        }
+        const noteTrim = noteEl?.value.trim() || "";
+        if (noteTrim.length < 20) {
+            saveResultEl.textContent =
+                "«Qisqa xulosa» maydoniga mashg'ulot haqida bir necha gap yozing — Gemini shu matnni baholaydi (kamida ~20 belgi).";
+            noteEl?.focus();
+            return;
+        }
+
+        saveResultEl.textContent = "Saqlanmoqda...";
+        renderGeminiGrade(null);
+        renderStudentRank(null);
+        renderQuizFeedback([]);
+        try {
+            const resp = await fetch("/labs/save-experiment/", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": getCsrfToken(),
+                },
+                body: JSON.stringify({
+                    lab_slug: "phet-circuit-dc",
+                    student_name: studentNameEl.value.trim(),
+                    school_name: schoolNameEl?.value.trim() || "",
+                    class_name: classNameEl?.value.trim() || "",
+                    group_name: groupNameEl?.value.trim() || "",
+                    notes: noteTrim,
+                    score: 0,
+                    steps_completed: lastCheck.stepsDone,
+                    total_steps: 4,
+                    quiz_responses: collectQuizResponses(),
+                    metrics: {
+                        simulator: "phet-circuit-dc",
+                        check_source: "phet_internal_model",
+                        saved_at: new Date().toISOString(),
+                        quiz_responses: collectQuizResponses(),
+                        ...lastCheck,
+                    },
+                }),
+            });
+            if (!resp.ok) {
+                saveResultEl.textContent = "Saqlashda xatolik yuz berdi.";
+                renderGeminiGrade(null);
+                renderQuizFeedback([]);
+                return;
+            }
+            const data = await resp.json();
+            let msg = "Natija saqlandi.";
+            if (data.grading && typeof data.grading.final_score === "number") {
+                const g = data.grading;
+                msg +=
+                    " Yakuniy baho: " +
+                    g.final_score +
+                    "% (loyiha tugallanishi: " +
+                    (g.completion_points ?? "—") +
+                    "/50, savollar: " +
+                    (g.quiz_points ?? "—") +
+                    "/30, xulosa: " +
+                    (g.summary_points ?? "—") +
+                    "/20).";
+                if (g.notes_empty || g.gemini_error === "notes_empty") {
+                    msg +=
+                        " Xulosa matni bo'sh — Gemini baholay olmadi (maydonni to'ldiring).";
+                } else if (g.gemini_skipped_api && g.gemini_error === "gemini_api_key_missing") {
+                    msg += " Xulosa uchun Gemini kaliti sozlanmagan — xulosa qismi 0.";
+                } else if (
+                    (g.gemini_summary_score_0_100 === 0 || (g.summary_points ?? 0) === 0) &&
+                    g.gemini_error &&
+                    g.gemini_error !== "notes_empty"
+                ) {
+                    msg +=
+                        " Gemini xulosa bahosi 0. Sabab: " +
+                        String(g.gemini_error).slice(0, 220) +
+                        (String(g.gemini_error).length > 220 ? "…" : "");
+                }
+            }
+            saveResultEl.textContent = msg;
+            renderGeminiGrade(data.grading || null);
+            renderStudentRank(data.student_stats || null);
+            renderQuizFeedback(Array.isArray(data.quiz_feedback) ? data.quiz_feedback : []);
+        } catch (_e) {
+            saveResultEl.textContent = "Serverga ulanib bo'lmadi.";
+            renderGeminiGrade(null);
+            renderStudentRank(null);
+            renderQuizFeedback([]);
+        }
+    });
+
+    function renderStudentRank(stats) {
+        const box = document.getElementById("phetRankBox");
+        const textEl = document.getElementById("phetRankText");
+        const linkEl = document.getElementById("phetRankLink");
+        if (!box || !textEl || !linkEl) return;
+        if (!stats || !stats.ok || !stats.personal) {
+            box.classList.add("hidden");
+            textEl.textContent = "";
+            linkEl.classList.add("hidden");
+            return;
+        }
+        const p = stats.personal || {};
+        const scopes = stats.scopes || {};
+        const gRank = scopes.group?.student_rank ? `Guruhda #${scopes.group.student_rank}` : "Guruhda —";
+        const cRank = scopes.class?.student_rank ? `Sinfda #${scopes.class.student_rank}` : "Sinfda —";
+        const sRank = scopes.school?.student_rank ? `Maktabda #${scopes.school.student_rank}` : "Maktabda —";
+        textEl.textContent =
+            `Eng yuqori ballingiz: ${p.best_score || 0}. ${gRank}, ${cRank}, ${sRank}.`;
+        const q = new URLSearchParams({
+            student_name: stats.filters?.student_name || "",
+            school_name: stats.filters?.school_name || "",
+            class_name: stats.filters?.class_name || "",
+            group_name: stats.filters?.group_name || "",
+            lab_slug: stats.lab_slug || "phet-circuit-dc",
+        });
+        linkEl.href = `/stats/student/?${q.toString()}`;
+        linkEl.classList.remove("hidden");
+        box.classList.remove("hidden");
+    }
+
+    function describeGeminiSetupError(code) {
+        const c = String(code || "");
+        if (c === "google_generativeai_missing") {
+            return (
+                "Server Python muhitida «google-generativeai» kutubxonasi topilmadi. " +
+                "Shu kompyuterda Django qaysi Python bilan ishlayotgan bo'lsa, o'sha interpriterga o'rnating: pip install google-generativeai " +
+                "yoki pip install -r requirements.txt — keyin serverni qayta ishga tushiring."
+            );
+        }
+        if (c === "gemini_api_key_missing") {
+            return (
+                ".env yoki sozlamalarda GEMINI_API_KEY yo'q. Google AI Studio dan kalit oling va loyiha ildizidagi .env ga qo'shing."
+            );
+        }
+        return c;
+    }
+
+    function renderGeminiGrade(g) {
+        const box = document.getElementById("phetGeminiGradeBox");
+        const s100 = document.getElementById("phetGeminiScore100");
+        const sPts = document.getElementById("phetGeminiSummaryPts");
+        const mEl = document.getElementById("phetGeminiModel");
+        const errRow = document.getElementById("phetGeminiErrRow");
+        const modelRow = document.getElementById("phetGeminiModelRow");
+        const explainWrap = document.getElementById("phetGeminiExplainWrap");
+        const explainEl = document.getElementById("phetGeminiExplain");
+        if (!box || !s100 || !sPts || !mEl || !errRow) return;
+        if (!g || typeof g.final_score !== "number") {
+            box.classList.add("hidden");
+            if (explainWrap) explainWrap.classList.add("hidden");
+            if (explainEl) explainEl.textContent = "";
+            return;
+        }
+        box.classList.remove("hidden");
+        const g100 = g.gemini_summary_score_0_100;
+        s100.textContent =
+            typeof g100 === "number" ? String(g100) + " / 100" : "—";
+        const sp = g.summary_points;
+        sPts.textContent =
+            typeof sp === "number" ? String(sp) + " / 20" : "—";
+        mEl.textContent = g.gemini_used_model || "—";
+        if (modelRow) modelRow.classList.remove("hidden");
+        const explainText = (g.gemini_explain_uz || "").trim();
+        const notesOk = !(g.notes_empty || g.gemini_error === "notes_empty");
+        const apiOk = !g.gemini_error;
+        const scoreNum = g.gemini_summary_score_0_100;
+        const showExplainFallback =
+            !explainText &&
+            notesOk &&
+            apiOk &&
+            typeof scoreNum === "number" &&
+            scoreNum > 0;
+
+        if (explainText && explainWrap && explainEl) {
+            explainEl.textContent = explainText;
+            explainWrap.classList.remove("hidden");
+        } else if (explainWrap && explainEl) {
+            if (showExplainFallback) {
+                explainEl.textContent =
+                    "Gemini izohni javobda qaytarmadi (model ba'zan JSONda faqat ball beradi). Sahifani yangilab, qayta «Natijani saqlash» ni bosing. Pastdagi protokoldagi uzun «Xulosa» Gemini ga yuborilmaydi — faqat yuqoridagi «Qisqa xulosa» maydoni baholanadi.";
+                explainWrap.classList.remove("hidden");
+            } else {
+                explainEl.textContent = "";
+                explainWrap.classList.add("hidden");
+            }
+        }
+        if (g.notes_empty || g.gemini_error === "notes_empty") {
+            errRow.classList.remove("hidden");
+            errRow.textContent = "Xulosa matni bo‘lmagan — Gemini baholamadi.";
+        } else if (g.gemini_error) {
+            errRow.classList.remove("hidden");
+            const raw = String(g.gemini_error);
+            const friendly =
+                raw === "google_generativeai_missing" ||
+                raw === "gemini_api_key_missing"
+                    ? describeGeminiSetupError(raw)
+                    : raw;
+            errRow.textContent =
+                "Eslatma: " +
+                friendly.slice(0, 520) +
+                (friendly.length > 520 ? "…" : "");
+        } else {
+            errRow.classList.add("hidden");
+            errRow.textContent = "";
+        }
+    }
+
+    function renderQuizFeedback(items) {
+        const box = document.getElementById("phetQuizFeedback");
+        if (!box) return;
+        if (!items || !items.length) {
+            box.classList.add("hidden");
+            box.replaceChildren();
+            return;
+        }
+        box.classList.remove("hidden");
+        box.replaceChildren();
+        items.forEach((row, idx) => {
+            const card = document.createElement("div");
+            card.className = row.is_correct
+                ? "rounded-lg border border-emerald-200 bg-emerald-50/90 p-3 text-slate-900"
+                : "rounded-lg border border-amber-300 bg-amber-50/90 p-3 text-slate-900";
+            const head = document.createElement("div");
+            head.className = "font-medium mb-2";
+            head.textContent = `${idx + 1}. ${row.prompt || ""}`;
+            card.appendChild(head);
+
+            if (row.is_correct) {
+                const p = document.createElement("p");
+                p.className = "text-sm leading-relaxed text-emerald-950";
+                p.textContent =
+                    "To'g'ri. " + (row.why_correct ? row.why_correct : "");
+                card.appendChild(p);
+            } else {
+                const w = document.createElement("p");
+                w.className = "text-sm leading-relaxed text-amber-950 mb-2";
+                w.textContent =
+                    "Nima uchun xato: " +
+                    (row.why_selected_wrong || "Tanlangan javob mos emas.");
+                card.appendChild(w);
+                const c = document.createElement("p");
+                c.className = "text-sm leading-relaxed text-slate-800";
+                const correctPart = row.correct_label
+                    ? `To'g'ri variant: ${row.correct_label}. `
+                    : "";
+                c.textContent =
+                    correctPart +
+                    (row.why_correct
+                        ? "Nima uchun shu javob to'g'ri: " + row.why_correct
+                        : "");
+                card.appendChild(c);
+            }
+            box.appendChild(card);
+        });
+        box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+})();
+</script>
+{% endblock %}

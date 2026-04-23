@@ -1,16 +1,51 @@
 {% extends "labaratoriya/base_site.html" %}
-{% block title %}24 ta laboratoriya — YASHIN METHOD{% endblock %}
+{% block title %}24 ta laboratoriya — Labaratoriya-AI.uz{% endblock %}
+{% block extra_head %}
+<style>
+.ym-reveal{opacity:0;transform:translateY(16px);transition:opacity .55s ease,transform .55s ease}
+.ym-reveal.is-visible{opacity:1;transform:translateY(0)}
+.lab-card{transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease}
+.lab-card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(2,6,23,.28)}
+</style>
+{% endblock %}
 {% block content %}
-<div class="mb-8 text-center">
-    <h1 class="font-display text-3xl font-bold text-white sm:text-4xl">Virtual laboratoriyalar</h1>
-    <p class="mx-auto mt-3 max-w-2xl text-slate-400">
-        Qo‘llanmada <strong class="text-white">{{ total_labs }}</strong> ta mashg‘ulot rejalashtirilgan. Hozircha
-        <strong class="text-violet-300">{{ interactive_count }}</strong> tasi to‘liq interaktiv virtual muhitda mavjud — qolganlari metodik sahifa va «tez orada» rejimida.
-    </p>
-</div>
+<section class="ym-reveal ym-national-card mb-6 rounded-3xl border border-white/10 bg-gradient-to-r from-slate-900/85 via-blue-950/55 to-slate-900/85 p-5 sm:p-7">
+    <h2 class="font-display text-2xl font-bold text-white">Laboratoriyalar — zamonaviy va tartibli yondashuv</h2>
+    <p class="mt-2 text-sm leading-6 text-slate-200">Mashg'ulotlar katalogi aniq navigatsiya va qulay vizual iyerarxiya asosida tuzilgan.</p>
+</section>
 
-<form method="get" action="/labs/" class="mb-10 rounded-2xl border border-white/10 bg-slate-900/60 p-4 sm:p-6">
-    <h2 class="font-display text-sm font-semibold uppercase tracking-wide text-violet-300">Filter</h2>
+<section class="ym-reveal rounded-3xl border border-white/10 bg-gradient-to-r from-slate-900/80 via-violet-950/40 to-cyan-950/40 p-6 sm:p-8">
+    <div class="grid gap-6 lg:grid-cols-[1.1fr_.9fr] lg:items-center">
+        <div>
+            <p class="inline-flex rounded-full border border-violet-300/40 bg-violet-500/20 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-violet-100">Smart Lab Catalog</p>
+            <h1 class="mt-3 font-display text-3xl font-bold text-white sm:text-4xl">Virtual laboratoriyalar markazi</h1>
+            <p class="mt-3 max-w-2xl text-slate-300">
+                Qo‘llanmada <strong class="text-white">{{ total_labs }}</strong> ta mashg‘ulot rejalashtirilgan. Hozircha
+                <strong class="text-violet-300">{{ interactive_count }}</strong> tasi interaktiv muhitda mavjud.
+            </p>
+        </div>
+        <div class="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
+            <div class="rounded-xl border border-violet-300/20 bg-violet-950/30 p-3">
+                <p class="text-xs text-violet-200">Jami laboratoriya</p>
+                <p class="mt-1 text-2xl font-bold text-white">{{ total_labs }}</p>
+            </div>
+            <div class="rounded-xl border border-emerald-300/20 bg-emerald-950/30 p-3">
+                <p class="text-xs text-emerald-200">Interaktiv</p>
+                <p class="mt-1 text-2xl font-bold text-white">{{ interactive_count }}</p>
+            </div>
+            <div class="rounded-xl border border-cyan-300/20 bg-cyan-950/30 p-3">
+                <p class="text-xs text-cyan-200">Filtrlangan natija</p>
+                <p class="mt-1 text-2xl font-bold text-white">{{ filtered_count }}</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<form method="get" action="/labs/" class="ym-reveal mt-6 rounded-2xl border border-white/10 bg-slate-900/60 p-4 sm:p-6">
+    <div class="flex items-center justify-between gap-2">
+        <h2 class="font-display text-sm font-semibold uppercase tracking-wide text-violet-300">Filter</h2>
+        <span class="text-xs text-slate-500">Qidiruv + bo‘lim + tur</span>
+    </div>
     <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div class="sm:col-span-2">
             <label for="q" class="mb-1 block text-xs font-medium text-slate-400">Qidiruv</label>
@@ -50,10 +85,10 @@
         </div>
     </div>
     <div class="mt-4 flex flex-wrap items-center gap-3">
-        <button type="submit" class="rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-500">
+        <button type="submit" class="rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-violet-500">
             Qo‘llash
         </button>
-        <a href="/labs/" class="rounded-xl border border-white/15 px-5 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/5">
+        <a href="/labs/" class="rounded-xl border border-white/15 px-5 py-2.5 text-sm font-medium text-slate-300 transition hover:-translate-y-0.5 hover:bg-white/5">
             Tozalash
         </a>
         <p class="text-sm text-slate-500">
@@ -66,9 +101,9 @@
 </form>
 
 {% if labs %}
-<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+<div class="ym-reveal grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
     {% for lab in labs %}
-    <article class="group flex flex-col rounded-2xl border border-white/10 bg-slate-900/50 p-5 transition hover:border-violet-500/40 hover:bg-slate-900/80">
+    <article class="lab-card group flex flex-col rounded-2xl border border-white/10 bg-slate-900/50 p-5 hover:border-violet-500/40 hover:bg-slate-900/80">
         <div class="flex items-start justify-between gap-2">
             <span class="rounded-lg bg-violet-500/20 px-2 py-0.5 text-xs font-bold text-violet-200">№{{ lab.number }}</span>
             {% if lab.interactive %}
@@ -80,15 +115,27 @@
         <h2 class="mt-3 font-display text-lg font-semibold text-white group-hover:text-violet-200">{{ lab.title }}</h2>
         <p class="mt-1 text-xs text-slate-500">{{ lab.chapter }}</p>
         <p class="mt-3 flex-1 text-sm text-slate-400">{{ lab.goal|truncatewords:22 }}</p>
-        <a href="{{ lab.url }}" class="mt-4 inline-flex items-center justify-center rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-violet-500">
+        <a href="{{ lab.url }}" class="mt-4 inline-flex items-center justify-center rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-500">
             Ochish
         </a>
     </article>
     {% endfor %}
 </div>
 {% else %}
-<p class="rounded-2xl border border-amber-500/30 bg-amber-950/30 p-6 text-center text-amber-100">
+<p class="ym-reveal rounded-2xl border border-amber-500/30 bg-amber-950/30 p-6 text-center text-amber-100">
     Shartlarga mos mashg‘ulot topilmadi. Filtrni o‘zgartiring yoki <a href="/labs/" class="font-semibold text-white underline">tozalang</a>.
 </p>
 {% endif %}
+{% endblock %}
+{% block extra_js %}
+<script>
+(() => {
+  const items = document.querySelectorAll(".ym-reveal");
+  if (!("IntersectionObserver" in window)) { items.forEach((x)=>x.classList.add("is-visible")); return; }
+  const io = new IntersectionObserver((entries)=> {
+    entries.forEach((e)=> { if (e.isIntersecting) { e.target.classList.add("is-visible"); io.unobserve(e.target); }});
+  }, {threshold: .15});
+  items.forEach((x)=>io.observe(x));
+})();
+</script>
 {% endblock %}

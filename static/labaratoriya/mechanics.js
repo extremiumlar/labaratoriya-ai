@@ -59,6 +59,26 @@ let boatX = 0;
 let boatV = 0;
 let waveAmp = 0;
 let waveT = 0;
+let peakAcceleration = 0;
+let peakLag = 0;
+
+const session = initLabSession({
+    labSlug: "mechanics",
+    stepDoneId: "mechStepsDone",
+    selfInputId: "mechAnswer",
+    selfCheckBtnId: "mechCheckBtn",
+    selfResultId: "mechCheckResult",
+    studentNameId: "mechStudentName",
+    notesId: "mechNote",
+    saveBtnId: "mechSaveBtn",
+    saveResultId: "mechSaveResult",
+    expectedValue: 2,
+    tolerance: 0.9,
+    collectMetrics: () => ({
+        peak_accel: Number(peakAcceleration.toFixed(2)),
+        peak_lag_cm: Number((peakLag * 0.22).toFixed(2)),
+    }),
+});
 
 function setStatus(msg) {
     statusText.textContent = msg;
@@ -74,6 +94,8 @@ function resetLab() {
     boatV = 0;
     waveAmp = 0;
     waveT = 0;
+    peakAcceleration = 0;
+    peakLag = 0;
     tank.style.transform = "translateX(0px)";
     boat.style.transform = "translateX(0px)";
     waterWave.style.transform = "translateX(0px)";
@@ -84,6 +106,7 @@ tank.addEventListener("pointerdown", (e) => {
     dragging = true;
     prevX = e.clientX;
     tank.style.cursor = "grabbing";
+    session.markStep(0);
 });
 
 scene.addEventListener("pointerup", () => {
@@ -113,12 +136,14 @@ function animate() {
 
     const acceleration = tankV - lastTankV;
     lastTankV = tankV;
+    peakAcceleration = Math.max(peakAcceleration, Math.abs(acceleration) * 1.8);
 
     boatV += -acceleration * 4.5;
     boatV += (-boatX - tankX * 0.35) * 0.015;
     boatV *= 0.92;
     boatX += boatV;
     boatX = Math.max(-180, Math.min(180, boatX));
+    peakLag = Math.max(peakLag, Math.abs(boatX));
 
     waveAmp = Math.min(28, waveAmp * 0.9 + Math.abs(acceleration) * 22);
     waveT += 0.11;
@@ -135,6 +160,12 @@ function animate() {
     containerPosText.textContent = `Kantener siljishi: ${(tankX * 0.28).toFixed(1)} sm`;
     boatLagText.textContent = `Qayiqcha nisbiy siljishi: ${(boatX * 0.22).toFixed(1)} sm`;
     accelText.textContent = `Taxminiy tezlanish: ${(Math.abs(acceleration) * 1.8).toFixed(2)} m/s²`;
+    if (Math.abs(boatX) > 18) {
+        session.markStep(1);
+    }
+    if (Math.abs(acceleration) * 1.8 > 1.2) {
+        session.markStep(2);
+    }
     dispBar.style.width = `${Math.min(100, Math.abs(tankX) / 1.4)}%`;
     lagBar.style.width = `${Math.min(100, Math.abs(boatX) / 1.8)}%`;
     accBar.style.width = `${Math.min(100, Math.abs(acceleration) * 180)}%`;

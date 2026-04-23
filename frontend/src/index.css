@@ -1,0 +1,86 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary-900: #0a1628;
+  --primary-800: #142644;
+  --primary-700: #1e3a5f;
+  --primary-600: #2b5278;
+  --primary-500: #3b6ea5;
+  --primary-300: #7ba7d8;
+  --accent-500: #6366f1;
+  --accent-glow: #818cf8;
+  --success-500: #10b981;
+  --warning-500: #f59e0b;
+  --error-500: #ef4444;
+  --neutral-950: #030712;
+  --neutral-900: #111827;
+  --neutral-700: #374151;
+  --neutral-300: #d1d5db;
+  --neutral-100: #f3f4f6;
+  --radius-md: 0.75rem;
+  --radius-xl: 1rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+  background:
+    radial-gradient(circle at 10% 10%, rgba(99, 102, 241, 0.2), transparent 28%),
+    radial-gradient(circle at 90% 0%, rgba(59, 110, 165, 0.16), transparent 24%),
+    var(--neutral-950);
+  color: #e5e7eb;
+}
+
+.theme-light body {
+  background:
+    radial-gradient(circle at 10% 10%, rgba(99, 102, 241, 0.08), transparent 30%),
+    #f8fafc;
+  color: #0f172a;
+}
+
+.container-shell {
+  width: min(1280px, 100% - 2rem);
+  margin-inline: auto;
+}
+
+.glass-card {
+  backdrop-filter: blur(6px);
+  background: linear-gradient(140deg, rgba(17, 24, 39, 0.78), rgba(10, 22, 40, 0.72));
+  border: 1px solid rgba(209, 213, 219, 0.12);
+  border-radius: var(--radius-xl);
+}
+
+.hero-title {
+  font-size: clamp(2rem, 4.6vw, 4.5rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.section-title {
+  font-size: clamp(1.4rem, 3vw, 2.2rem);
+  line-height: 1.2;
+}
+
+.badge-pill {
+  @apply inline-flex items-center rounded-full border border-indigo-300/30 bg-indigo-500/15 px-3 py-1 text-xs font-semibold tracking-wide text-indigo-100;
+}
+
+.btn-primary {
+  @apply inline-flex items-center justify-center rounded-xl bg-indigo-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-indigo-400;
+}
+
+.btn-outline {
+  @apply inline-flex items-center justify-center rounded-xl border border-white/20 bg-white/5 px-5 py-2.5 text-sm font-semibold text-slate-100 transition hover:-translate-y-0.5 hover:bg-white/10;
+}

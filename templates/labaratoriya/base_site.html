@@ -5,8 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0f172a">
-    <meta name="description" content="YASHIN METHOD — 7-sinf fizikasi virtual laboratoriyasi va metodik qo'llab-quvvatlash.">
-    <title>{% block title %}YASHIN METHOD{% endblock %}</title>
+    <meta name="description" content="Labaratoriya-AI.uz — fizika, kimyo va biologiya uchun virtual laboratoriyalar platformasi (hozircha prototip bosqichi).">
+    <title>{% block title %}Labaratoriya-AI.uz{% endblock %}</title>
     <link rel="manifest" href="{% static 'labaratoriya/site.webmanifest' %}">
     <script>window.__CSRF_TOKEN__ = "{{ csrf_token }}";</script>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -26,23 +26,251 @@
         .only-teacher { display: none !important; }
         html.mode-teacher .only-teacher { display: block !important; }
         html.mode-teacher .only-teacher.lab-diff-grid { display: grid !important; }
+
+        :root {
+            /* Accent palette */
+            --acc-red: #dc143c;
+            --acc-blue: #000080;
+            --acc-green: #228b22;
+            --acc-yellow: #ffd700;
+            --acc-pink: #ff69b4;
+            --acc-indigo: #4169e1;
+            --firuza: #40e0d0;
+            --ym-bg: #020617;
+            --ym-header-bg: rgba(2, 6, 23, 0.9);
+            --ym-surface: #0f172a;
+            --ym-text: #e2e8f0;
+            --ym-text-soft: #94a3b8;
+            --ym-border: rgba(255, 255, 255, 0.08);
+            --ym-accent: #8b5cf6;
+        }
+
+        html.theme-light {
+            --ym-bg: #f8fafc;
+            --ym-header-bg: rgba(255, 255, 255, 0.9);
+            --ym-surface: #ffffff;
+            --ym-text: #0f172a;
+            --ym-text-soft: #334155;
+            --ym-border: rgba(15, 23, 42, 0.12);
+            --ym-accent: #0ea5e9;
+        }
+
+        body {
+            background: var(--ym-bg) !important;
+            color: var(--ym-text) !important;
+        }
+
+        /* National ambient background */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.26;
+            background:
+                radial-gradient(circle at 15% 8%, rgba(65, 105, 225, 0.25), transparent 30%),
+                radial-gradient(circle at 84% 3%, rgba(220, 20, 60, 0.22), transparent 27%),
+                repeating-linear-gradient(
+                    45deg,
+                    transparent 0 16px,
+                    rgba(64, 224, 208, 0.08) 16px 17px
+                ),
+                repeating-linear-gradient(
+                    -45deg,
+                    transparent 0 16px,
+                    rgba(255, 215, 0, 0.06) 16px 17px
+                );
+            animation: patternDrift 20s ease-in-out infinite alternate;
+        }
+
+        @keyframes patternDrift {
+            from { transform: translateY(0px); }
+            to { transform: translateY(-8px); }
+        }
+
+        /* Top divider */
+        .ym-top-divider {
+            position: relative;
+        }
+        .ym-top-divider::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 4px;
+            background: linear-gradient(
+                90deg,
+                var(--acc-green) 0% 20%,
+                var(--firuza) 20% 40%,
+                var(--acc-blue) 40% 60%,
+                var(--acc-red) 60% 80%,
+                var(--acc-yellow) 80% 100%
+            );
+            opacity: 0.92;
+        }
+
+        /* Navigation iconography + active jiyak */
+        nav a[href] {
+            position: relative;
+            transition: transform .2s ease, color .2s ease, background-color .2s ease;
+        }
+        nav a[href]:hover {
+            transform: translateY(-1px);
+        }
+        nav a[href]::after {
+            content: "";
+            position: absolute;
+            left: 10px;
+            right: 10px;
+            bottom: -2px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--acc-indigo), var(--firuza), var(--acc-green));
+            opacity: 0;
+            transform: scaleX(.4);
+            transition: transform .2s ease, opacity .2s ease;
+        }
+        nav a[href]:hover::after,
+        nav a[href][aria-current="page"]::after {
+            opacity: 1;
+            transform: scaleX(1);
+        }
+
+        nav a[href*="/labs/"]::before,
+        nav a[href*="/lab/phet-circuit-dc/"]::before,
+        nav a[href*="/stats/student/"]::before,
+        nav a[href*="/glossary/"]::before,
+        nav a[href*="/feedback/"]::before,
+        nav a[href*="/privacy/"]::before {
+            display: inline-block;
+            margin-right: 6px;
+            opacity: .9;
+        }
+        nav a[href*="/labs/"]::before { content: "✦"; color: var(--acc-yellow); }
+        nav a[href*="/lab/phet-circuit-dc/"]::before { content: "⚡"; color: var(--firuza); }
+        nav a[href*="/stats/student/"]::before { content: "◈"; color: var(--acc-pink); }
+        nav a[href*="/glossary/"]::before { content: "❉"; color: var(--acc-green); }
+        nav a[href*="/feedback/"]::before { content: "✉"; color: var(--firuza); }
+        nav a[href*="/privacy/"]::before { content: "◍"; color: var(--acc-yellow); }
+
+        /* Buttons + inputs nationalized */
+        button,
+        .btn,
+        a[class*="bg-violet"] {
+            transition: all .25s cubic-bezier(.4,0,.2,1);
+        }
+        button:hover,
+        .btn:hover,
+        a[class*="bg-violet"]:hover {
+            box-shadow: 0 6px 18px rgba(220, 20, 60, 0.22);
+        }
+        input, select, textarea {
+            border-image: linear-gradient(120deg, rgba(65,105,225,.65), rgba(64,224,208,.55), rgba(220,20,60,.5)) 1;
+        }
+        input:focus, select:focus, textarea:focus {
+            box-shadow: 0 0 0 3px rgba(64,224,208,.18);
+        }
+
+        /* Card accent border */
+        .ym-national-card {
+            position: relative;
+            overflow: hidden;
+        }
+        .ym-national-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            border-radius: inherit;
+            padding: 1px;
+            background: linear-gradient(120deg, rgba(65,105,225,.6), rgba(64,224,208,.5), rgba(220,20,60,.45));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            opacity: .7;
+        }
+
+        /* Footer ornament line */
+        footer::before {
+            content: "";
+            display: block;
+            height: 7px;
+            margin: 0 auto 16px;
+            max-width: 560px;
+            border-radius: 999px;
+            background:
+                radial-gradient(circle at 8px 3px, rgba(65,105,225,.9) 2px, transparent 2px) 0 0 / 24px 7px repeat-x,
+                radial-gradient(circle at 18px 3px, rgba(64,224,208,.9) 2px, transparent 2px) 0 0 / 24px 7px repeat-x,
+                radial-gradient(circle at 13px 3px, rgba(220,20,60,.75) 1.5px, transparent 1.5px) 0 0 / 24px 7px repeat-x;
+            opacity: .85;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            body::before { animation: none; }
+        }
+
+        .ym-logo-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 36px;
+            width: 36px;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        html.theme-light .bg-slate-950,
+        html.theme-light .bg-slate-900,
+        html.theme-light .bg-slate-950\/90,
+        html.theme-light .bg-slate-900\/95,
+        html.theme-light .bg-slate-900\/70,
+        html.theme-light .bg-slate-900\/60,
+        html.theme-light .bg-slate-900\/50,
+        html.theme-light .bg-slate-900\/40,
+        html.theme-light .bg-slate-950\/80,
+        html.theme-light .bg-slate-950\/50 {
+            background-color: #ffffff !important;
+        }
+
+        html.theme-light .text-slate-200,
+        html.theme-light .text-slate-300,
+        html.theme-light .text-slate-400,
+        html.theme-light .text-slate-500,
+        html.theme-light .text-white {
+            color: #0f172a !important;
+        }
+
+        html.theme-light .border-white\/5,
+        html.theme-light .border-white\/10,
+        html.theme-light .border-white\/15,
+        html.theme-light .border-white\/30 {
+            border-color: rgba(15, 23, 42, 0.12) !important;
+        }
     </style>
     {% block extra_head %}{% endblock %}
 </head>
 <body class="min-h-screen bg-slate-950 font-sans text-slate-200">
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-slate-900">Asosiy kontentga o'tish</a>
 
-    <header class="sticky top-0 z-50 border-b border-white/5 bg-slate-950/90 backdrop-blur-xl">
+    <header class="ym-top-divider sticky top-0 z-50 border-b border-white/5 bg-slate-950/90 backdrop-blur-xl">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
             <a href="/" class="flex items-center gap-2 font-display text-base font-bold tracking-tight text-white sm:text-lg">
-                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-600 shadow-lg shadow-violet-500/30">⚗</span>
-                YASHIN METHOD
+                <span class="ym-logo-icon overflow-hidden bg-transparent shadow-none" aria-hidden="true">
+                    <img src="{% static 'labaratoriya/branding/labaratoriya-ai-logo.png' %}" alt="" class="h-full w-full object-cover">
+                </span>
+                Labaratoriya-AI.uz
             </a>
             <nav class="flex flex-wrap items-center gap-2 text-sm sm:gap-3" aria-label="Asosiy menyu">
                 <a href="/labs/" class="rounded-lg px-3 py-1.5 text-slate-300 hover:bg-white/5 hover:text-white">Laboratoriyalar</a>
+                <a href="/lab/phet-circuit-dc/" class="rounded-lg px-3 py-1.5 text-slate-300 hover:bg-white/5 hover:text-white">DC Simulator</a>
+                <a href="/stats/student/" class="rounded-lg px-3 py-1.5 text-slate-300 hover:bg-white/5 hover:text-white">Reyting</a>
                 <a href="/glossary/" class="rounded-lg px-3 py-1.5 text-slate-300 hover:bg-white/5 hover:text-white">Lug'at</a>
                 <a href="/feedback/" class="rounded-lg px-3 py-1.5 text-slate-300 hover:bg-white/5 hover:text-white">Fikr-mulohaza</a>
                 <a href="/privacy/" class="rounded-lg px-3 py-1.5 text-slate-300 hover:bg-white/5 hover:text-white">Maxfiylik</a>
+                <div class="flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-1">
+                    <span class="hidden text-xs text-slate-400 sm:inline">Tema:</span>
+                    <button type="button" id="themeLight" class="rounded-full px-2 py-0.5 text-xs text-slate-300 hover:text-white">Kunduzgi</button>
+                    <button type="button" id="themeDark" class="rounded-full px-2 py-0.5 text-xs font-semibold text-violet-200 ring-1 ring-violet-500/50">Tungi</button>
+                </div>
                 <div class="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-2 py-1">
                     <span class="hidden text-xs text-slate-400 sm:inline">Rejim:</span>
                     <button type="button" id="modeStudent" class="rounded-full px-2 py-0.5 text-xs font-semibold text-violet-200 ring-1 ring-violet-500/50">O'quchi</button>
@@ -70,9 +298,9 @@
     </main>
 
     <footer class="border-t border-white/5 bg-slate-950 py-10 text-center text-sm text-slate-500">
-        <p class="font-display text-slate-400">YASHIN METHOD — 7-sinf fizikasi laboratoriya ekotizimi</p>
+        <p class="font-display text-slate-400">Labaratoriya-AI.uz — fizika, kimyo va biologiya laboratoriyalari uchun yagona platforma</p>
         <p class="mt-2">
-            <a href="https://www.yashinmethod.com" class="text-violet-400 hover:underline" target="_blank" rel="noopener noreferrer">yashinmethod.com</a>
+            <a href="https://www.labaratoriya-ai.uz" class="text-violet-400 hover:underline" target="_blank" rel="noopener noreferrer">labaratoriya-ai.uz</a>
             · <a href="/privacy/" class="hover:underline">Maxfiylik</a>
             · <a href="/feedback/" class="hover:underline">Aloqa</a>
         </p>
@@ -88,6 +316,23 @@
     <script>
     (function () {
         var root = document.documentElement;
+        function setTheme(t) {
+            root.classList.remove("theme-light", "theme-dark");
+            root.classList.add(t === "light" ? "theme-light" : "theme-dark");
+            try { localStorage.setItem("ym_theme", t); } catch (e) {}
+            var l = document.getElementById("themeLight");
+            var d = document.getElementById("themeDark");
+            if (l && d) {
+                l.classList.toggle("ring-1", t === "light");
+                l.classList.toggle("ring-cyan-400/50", t === "light");
+                l.classList.toggle("font-semibold", t === "light");
+                l.classList.toggle("text-cyan-200", t === "light");
+                d.classList.toggle("ring-1", t === "dark");
+                d.classList.toggle("ring-violet-500/50", t === "dark");
+                d.classList.toggle("font-semibold", t === "dark");
+                d.classList.toggle("text-violet-200", t === "dark");
+            }
+        }
         function setMode(m) {
             root.classList.remove("mode-student", "mode-teacher");
             root.classList.add(m === "teacher" ? "mode-teacher" : "mode-student");
@@ -102,8 +347,18 @@
             var saved = localStorage.getItem("ym_mode");
             if (saved === "teacher" || saved === "student") setMode(saved);
         } catch (e) {}
+        try {
+            var savedTheme = localStorage.getItem("ym_theme");
+            if (savedTheme === "light" || savedTheme === "dark") {
+                setTheme(savedTheme);
+            } else {
+                setTheme("dark");
+            }
+        } catch (e) {}
         document.getElementById("modeStudent").addEventListener("click", function () { setMode("student"); });
         document.getElementById("modeTeacher").addEventListener("click", function () { setMode("teacher"); });
+        document.getElementById("themeLight").addEventListener("click", function () { setTheme("light"); });
+        document.getElementById("themeDark").addEventListener("click", function () { setTheme("dark"); });
 
         if (!localStorage.getItem("ym_cookie_ok")) {
             document.getElementById("cookieBar").classList.remove("hidden");

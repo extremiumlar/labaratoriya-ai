@@ -27,3 +27,28 @@ class PageHit(models.Model):
     class Meta:
         ordering = ["-created_at"]
         indexes = [models.Index(fields=["path", "created_at"])]
+
+
+class ExperimentAttempt(models.Model):
+    student_name = models.CharField(max_length=120, blank=True)
+    class_name = models.CharField(max_length=80, blank=True)
+    group_name = models.CharField(max_length=80, blank=True)
+    school_name = models.CharField(max_length=160, blank=True)
+    lab_slug = models.CharField(max_length=64)
+    score = models.PositiveSmallIntegerField(default=0)
+    steps_completed = models.PositiveSmallIntegerField(default=0)
+    total_steps = models.PositiveSmallIntegerField(default=0)
+    notes = models.CharField(max_length=280, blank=True)
+    metrics_json = models.TextField(blank=True, default="")
+    quiz_correct_count = models.PositiveSmallIntegerField(default=0)
+    quiz_question_count = models.PositiveSmallIntegerField(default=0)
+    quiz_items = models.JSONField(blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["lab_slug", "created_at"]),
+            models.Index(fields=["student_name", "created_at"]),
+            models.Index(fields=["school_name", "class_name", "group_name", "created_at"]),
+        ]

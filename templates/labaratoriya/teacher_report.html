@@ -1,13 +1,15 @@
 {% extends "labaratoriya/base_site.html" %}
 {% block title %}Statistika — admin{% endblock %}
 {% block content %}
-<h1 class="font-display text-2xl font-bold text-white">So‘nggi fikrlar va sahifa ochilishlari</h1>
-<p class="text-slate-400">Faqat admin uchun.</p>
+<section class="rounded-3xl border border-white/10 bg-gradient-to-r from-slate-900/80 via-violet-950/30 to-cyan-950/30 p-6">
+    <h1 class="font-display text-2xl font-bold text-white">So‘nggi fikrlar va sahifa ochilishlari</h1>
+    <p class="mt-2 text-slate-300">Faqat admin uchun analitik boshqaruv paneli.</p>
+</section>
 
 <h2 class="mt-8 text-lg font-semibold text-violet-300">Fikr-mulohaza</h2>
 <ul class="mt-4 space-y-2 text-sm text-slate-300">
     {% for f in feedback_list %}
-    <li class="rounded-lg border border-white/10 bg-slate-900/50 p-3">
+    <li class="rounded-lg border border-white/10 bg-slate-900/50 p-3 transition hover:-translate-y-0.5 hover:border-violet-400/40">
         <strong>#{{ f.id }}</strong> · {{ f.role }} · {{ f.created_at|date:"Y-m-d H:i" }}
         {% if f.lab_slug %}· <code class="text-violet-400">{{ f.lab_slug }}</code>{% endif %}
         <p class="mt-1 text-slate-400">{{ f.message|truncatewords:40 }}</p>
@@ -23,6 +25,40 @@
     <li>{{ h.path }} — {{ h.created_at|date:"Y-m-d H:i:s" }}</li>
     {% empty %}
     <li>Ma’lumot yo‘q.</li>
+    {% endfor %}
+</ul>
+
+<h2 class="mt-10 text-lg font-semibold text-violet-300">Interaktiv tajriba natijalari</h2>
+<ul class="mt-4 space-y-2 text-sm text-slate-300">
+    {% for a in attempts %}
+    <li class="rounded-lg border border-white/10 bg-slate-900/50 p-3 transition hover:-translate-y-0.5 hover:border-cyan-400/40">
+        <strong>#{{ a.id }}</strong>
+        · <code class="text-violet-400">{{ a.lab_slug }}</code>
+        · {{ a.student_name|default:"Ism kiritilmagan" }}
+        {% if a.school_name %}· {{ a.school_name }}{% endif %}
+        {% if a.class_name %}· {{ a.class_name }}{% endif %}
+        {% if a.group_name %}· {{ a.group_name }}{% endif %}
+        · {{ a.score }}%
+        · {{ a.steps_completed }}/{{ a.total_steps }} qadam
+        {% if a.quiz_question_count %}
+        · savollar: {{ a.quiz_correct_count }}/{{ a.quiz_question_count }}
+        {% endif %}
+        · {{ a.created_at|date:"Y-m-d H:i" }}
+        {% if a.notes %}<p class="mt-1 text-slate-400">{{ a.notes }}</p>{% endif %}
+        {% if a.quiz_items %}
+        <ul class="mt-2 font-mono text-xs text-slate-500 space-y-0.5">
+            {% for row in a.quiz_items %}
+            <li>
+                {{ row.question_id }}:
+                {% if row.is_correct %}to‘g‘ri{% else %}noto‘g‘ri{% endif %}
+                (tanlangan: {{ row.selected_option_id|default:"—" }})
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </li>
+    {% empty %}
+    <li>Hozircha natija yuborilmagan.</li>
     {% endfor %}
 </ul>
 {% endblock %}

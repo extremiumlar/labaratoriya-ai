@@ -1,6 +1,6 @@
 {% extends "labaratoriya/base_site.html" %}
 {% load static %}
-{% block title %}{{ lab.title }} — YASHIN METHOD{% endblock %}
+{% block title %}{{ lab.title }} — Labaratoriya-AI.uz{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'labaratoriya/lab_detail.css' %}?v=6">
 {% endblock %}
@@ -25,6 +25,26 @@
                 <p id="focalLengthOut">Fokus masofasi (f): — sm</p>
                 <p id="magOut">Kattalashtirish (Γ): —</p>
                 <p id="focusError">Fokus xatoligi: 0 sm</p>
+            </div>
+            <div class="lab-steps">
+                <p><strong>Qadamlar:</strong> <span id="optStepsDone">0/3</span></p>
+                <ol>
+                    <li data-step>1) Shamni yoqing va asosiy nurlarni kuzating.</li>
+                    <li data-step>2) Linza va ekran joyini o'zgartirib fokusga keltiring.</li>
+                    <li data-step>3) do, di va f orasidagi bog'lanishni yozing.</li>
+                </ol>
+            </div>
+            <div class="lab-check">
+                <label for="optAnswer">O'zini tekshirish: fokus topilganda xatolik necha sm ga yaqin bo'ladi?</label>
+                <input id="optAnswer" type="number" step="0.1" placeholder="Masalan 0.8">
+                <button id="optCheckBtn" type="button">Tekshirish</button>
+                <p id="optCheckResult" class="status"></p>
+            </div>
+            <div class="lab-save">
+                <input id="optStudentName" type="text" placeholder="O'quvchi ismi (ixtiyoriy)">
+                <input id="optNote" type="text" placeholder="Qisqa xulosa">
+                <button id="optSaveBtn" type="button">Natijani saqlash</button>
+                <p id="optSaveResult" class="status"></p>
             </div>
             <p class="optics-formula-hint">Yupqa linza: <span class="font-mono">1/f = 1/d<sub>o</sub> + 1/d<sub>i</sub></span> (f, d<sub>o</sub>, d<sub>i</sub> bir xil birlikda).</p>
             <button type="button" id="snapOpticsFocus" class="opt-snap-btn" disabled>Ekranni fokusga tiklash</button>
@@ -55,5 +75,6 @@
 </style>
 {% endblock %}
 {% block extra_js %}
+<script src="{% static 'labaratoriya/lab_session.js' %}?v=1"></script>
 <script src="{% static 'labaratoriya/optics.js' %}?v=6"></script>
 {% endblock %}

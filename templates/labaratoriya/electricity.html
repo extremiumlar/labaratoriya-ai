@@ -1,6 +1,6 @@
 {% extends "labaratoriya/base_site.html" %}
 {% load static %}
-{% block title %}{{ lab.title }} — YASHIN METHOD{% endblock %}
+{% block title %}{{ lab.title }} — Labaratoriya-AI.uz{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'labaratoriya/lab_detail.css' %}?v=8">
 {% endblock %}
@@ -27,6 +27,26 @@
                 <p id="ballState">Shar holati: neytral</p>
                 <p id="fieldStrength">Maydon kuchi: 0.00 (nisbiy)</p>
             </div>
+            <div class="lab-steps">
+                <p><strong>Qadamlar:</strong> <span id="elecStepsDone">0/3</span></p>
+                <ol>
+                    <li data-step>1) Tayoqchani matoda ishqalab zaryadlang.</li>
+                    <li data-step>2) Qog'oz va shar tomon yaqinlashtirib ta'sirni kuzating.</li>
+                    <li data-step>3) Tortilish/itarilish bosqichini izohlang.</li>
+                </ol>
+            </div>
+            <div class="lab-check">
+                <label for="elecAnswer">O'zini tekshirish: ebonit tayoqcha ishqalanganda odatda qanday zaryad oladi? (manfiy= -1, musbat=1)</label>
+                <input id="elecAnswer" type="number" step="1" placeholder="-1 yoki 1">
+                <button id="elecCheckBtn" type="button">Tekshirish</button>
+                <p id="elecCheckResult" class="status"></p>
+            </div>
+            <div class="lab-save">
+                <input id="elecStudentName" type="text" placeholder="O'quvchi ismi (ixtiyoriy)">
+                <input id="elecNote" type="text" placeholder="Qisqa xulosa">
+                <button id="elecSaveBtn" type="button">Natijani saqlash</button>
+                <p id="elecSaveResult" class="status"></p>
+            </div>
             <button id="discharge">Zaryadni tushirish</button>
             <p id="rubInfo">Ishqalash: 0 / 8</p>
             <p id="electricStatus" class="status"></p>
@@ -39,5 +59,6 @@
 {% include "labaratoriya/_lab_panel_readability.html" %}
 {% endblock %}
 {% block extra_js %}
+<script src="{% static 'labaratoriya/lab_session.js' %}?v=1"></script>
 <script src="{% static 'labaratoriya/electricity.js' %}?v=9"></script>
 {% endblock %}

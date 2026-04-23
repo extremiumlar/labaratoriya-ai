@@ -186,6 +186,24 @@ ALL_LABS = [
         safety=["Yuqori kuchlanish ishlatmang.", "Yong'in xavfidan saqlaning."],
     ),
     _lab(
+        "phet-circuit-dc",
+        25,
+        "4 BOB · Elektr",
+        "PhET simulyatsiyasi: DC elektr zanjirini yig'ish (to'liq interfeys)",
+        "Voltmetr, ampermetr, lampa, manba (batareya), rezistorlar va simlar bilan zanjirlarni tuzish — PhET ning rasmiy DC Circuit Construction Kit simulyatsiyasi (o‘zbek tilida).",
+        [
+            "Manba va tok yo‘nalishi",
+            "Seriya va parallel ulash",
+            "Voltmetr / ampermetr bilan o‘lchash",
+            "PhET Circuit Construction Kit: DC",
+        ],
+        interactive=True,
+        safety=[
+            "Bu sahifa tashqi PhET serveridagi simulyatsiyani ochadi — internet kerak.",
+            "Real laboratoriyada yuqori kuchlanishdan ehtiyot bo‘ling.",
+        ],
+    ),
+    _lab(
         "lab-16",
         16,
         "5 BOB · Optika kirish",

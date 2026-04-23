@@ -81,6 +81,26 @@ let lit = false;
 let candleN = 0.07;
 let lensN = 0.38;
 let screenN = 0.82;
+let bestFocusErrorCm = 999;
+
+const session = initLabSession({
+    labSlug: "optics",
+    stepDoneId: "optStepsDone",
+    selfInputId: "optAnswer",
+    selfCheckBtnId: "optCheckBtn",
+    selfResultId: "optCheckResult",
+    studentNameId: "optStudentName",
+    notesId: "optNote",
+    saveBtnId: "optSaveBtn",
+    saveResultId: "optSaveResult",
+    expectedValue: 1,
+    tolerance: 1.5,
+    collectMetrics: () => ({
+        best_focus_error_cm: Number(bestFocusErrorCm.toFixed(2)),
+        lens_pos_ratio: Number(lensN.toFixed(3)),
+        screen_pos_ratio: Number(screenN.toFixed(3)),
+    }),
+});
 
 let dragState = null;
 
@@ -155,6 +175,8 @@ function drawRays() {
     const focusErrPx = Math.abs(screenX - expectedScreenX);
 
     const doCm = doPx / pxPerCm;
+    const focusErrCm = focusErrPx / pxPerCm;
+    bestFocusErrorCm = Math.min(bestFocusErrorCm, focusErrCm);
 
     setTx(objectDistText, `Obyekt masofasi (do): ${doCm.toFixed(1)} sm`);
     setTx(
@@ -173,7 +195,7 @@ function drawRays() {
         setTx(magText, "Kattalashtirish (Γ): —");
     }
 
-    setTx(focusErrorText, `Fokus xatoligi: ${(focusErrPx / pxPerCm).toFixed(1)} sm`);
+    setTx(focusErrorText, `Fokus xatoligi: ${focusErrCm.toFixed(1)} sm`);
     if (doBar) doBar.style.width = `${Math.min(100, (doPx / w) * 140)}%`;
     if (diBar) diBar.style.width = `${Math.min(100, (Math.min(diPx, w * 1.2) / (w * 1.2)) * 100)}%`;
     if (focusBar) focusBar.style.width = `${Math.max(0, 100 - Math.min(100, (focusErrPx / (w * 0.25)) * 100))}%`;
@@ -205,11 +227,14 @@ function drawRays() {
         if (snapBtn) snapBtn.disabled = true;
         return;
     }
+    session.markStep(0);
 
     if (snapBtn) snapBtn.disabled = false;
 
     const err = focusErrPx;
     if (err < w * 0.025) {
+        session.markStep(1);
+        session.markStep(2);
         screen.style.boxShadow = "0 0 36px #fde047";
         lens.classList.add("lens--focused");
         setStatus("Fokus topildi: yupqa linza formulasi bo'yicha tasvir ekran tekisligiga tushdi.");
@@ -231,6 +256,7 @@ function resetOptics() {
     candleN = 0.07;
     lensN = 0.38;
     screenN = 0.82;
+    bestFocusErrorCm = 999;
     drawRays();
 }
 

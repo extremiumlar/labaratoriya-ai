@@ -99,6 +99,27 @@ let rodVelY = 0;
 let prevRodCx = 0;
 let prevRodCy = 0;
 let rodVelReady = false;
+let maxField = 0;
+let maxDeflect = 0;
+
+const session = initLabSession({
+    labSlug: "electricity",
+    stepDoneId: "elecStepsDone",
+    selfInputId: "elecAnswer",
+    selfCheckBtnId: "elecCheckBtn",
+    selfResultId: "elecCheckResult",
+    studentNameId: "elecStudentName",
+    notesId: "elecNote",
+    saveBtnId: "elecSaveBtn",
+    saveResultId: "elecSaveResult",
+    expectedValue: -1,
+    tolerance: 0.1,
+    collectMetrics: () => ({
+        rub_count: rubCount,
+        max_field: Number(maxField.toFixed(2)),
+        max_theta_rad: Number(maxDeflect.toFixed(3)),
+    }),
+});
 
 function setStatus(msg) {
     statusText.textContent = msg;
@@ -151,6 +172,8 @@ function resetElectric() {
     rodVelX = 0;
     rodVelY = 0;
     rodVelReady = false;
+    maxField = 0;
+    maxDeflect = 0;
     lastRodX = 50;
     lastRubDir = 0;
     strokeDistance = 0;
@@ -198,6 +221,7 @@ scene.addEventListener("pointermove", (e) => {
             lastRubDir = dir;
             if (rubCount >= 8 && !charged) {
                 charged = true;
+                session.markStep(0);
                 rodCharge = material.value === "ebonite" ? -1 : 1;
                 rod.style.background = rodCharge < 0 ? "#111827" : "#f59e0b";
                 setStatus("Tayoqcha zaryadlandi. Endi qog'ozlar va metall shar tomon olib boring.");
@@ -227,6 +251,7 @@ scene.addEventListener("pointermove", (e) => {
     });
 
     if (paperHit) {
+        session.markStep(1);
         setStatus("Ishqalanish orqali zaryadlangan tayoqcha qog'oz bo'lakchalarini tortmoqda.");
     }
 });
@@ -263,6 +288,7 @@ function animate() {
 
     const d = Math.max(18, Math.hypot(rcx - ballX, rcy - ballY));
     const eField = charged ? Math.min(3.4, 220 / (d * d / 20)) : 0;
+    maxField = Math.max(maxField, eField);
     fieldStrengthText.textContent = `Maydon kuchi: ${eField.toFixed(2)} (nisbiy)`;
     fieldBar.style.width = `${Math.min(100, (eField / 3.4) * 100)}%`;
 
@@ -291,6 +317,7 @@ function animate() {
     omega = Math.max(-0.18, Math.min(0.18, omega));
     theta += omega;
     theta = Math.max(-0.62, Math.min(0.62, theta));
+    maxDeflect = Math.max(maxDeflect, Math.abs(theta));
 
     pendulumWrap.style.transform = `rotate(${theta}rad)`;
     setLeaves(6 + Math.abs(theta) * 45 + eField * 2);
@@ -353,6 +380,7 @@ function animate() {
     }
 
     if (charged && Math.abs(theta) > 0.2) {
+        session.markStep(2);
         setStatus("Shar mayatnik kabi og'moqda: elektrostatik kuch va gravitatsiya birga ta'sir qilmoqda.");
     }
 

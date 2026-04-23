@@ -19,7 +19,16 @@ from decouple import config
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-load_dotenv(BASE_DIR / ".env")
+# Majburiy: mahalliy .env dagi qiymatlar stale OS-environment (GEMINI_API_KEY va h.k.)
+# ustidan kelsin — aks holda yangilangan kalit ishlamay qolishi mumkin.
+load_dotenv(BASE_DIR / ".env", override=True)
+
+
+def _env_trim(value: str | None) -> str:
+    """Qo'shtirnoq yoki bo'sh joy bilan ko'chirilgan API kalitlari uchun."""
+    if not value:
+        return ""
+    return value.strip().strip('"').strip("'").strip()
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
@@ -135,5 +144,11 @@ STATICFILES_FINDERS = [
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+
+# Gemini (ixtiyoriy) — «phet-circuit-dc» xulosasini baholash uchun
+# Birinchi navbatda load_dotenv bilan to'ldirilgan os.environ (override=True)
+GEMINI_API_KEY = _env_trim(os.environ.get("GEMINI_API_KEY") or config("GEMINI_API_KEY", default=""))
+# Bepul kvota: Flash-Lite oilasi odatda 2.5 Flashdan alohida limitga ega (yuk ko'p bo'lsa shu default).
+GEMINI_MODEL = _env_trim(os.environ.get("GEMINI_MODEL") or config("GEMINI_MODEL", default="gemini-2.0-flash-lite")) or "gemini-2.0-flash-lite"
 
 

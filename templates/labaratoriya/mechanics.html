@@ -1,6 +1,6 @@
 {% extends "labaratoriya/base_site.html" %}
 {% load static %}
-{% block title %}{{ lab.title }} — YASHIN METHOD{% endblock %}
+{% block title %}{{ lab.title }} — Labaratoriya-AI.uz{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'labaratoriya/lab_detail.css' %}?v=10">
 {% endblock %}
@@ -23,6 +23,26 @@
                 <p id="mechBoatLag">Qayiqcha nisbiy siljishi: 0.0 sm</p>
                 <p id="mechAccel">Taxminiy tezlanish: 0.00 m/s²</p>
             </div>
+            <div class="lab-steps">
+                <p><strong>Qadamlar:</strong> <span id="mechStepsDone">0/3</span></p>
+                <ol>
+                    <li data-step>1) Tajribani boshlang va kantenerni qo'lda chayqating.</li>
+                    <li data-step>2) Inersiya natijasida qayiqchaning kechikishini kuzating.</li>
+                    <li data-step>3) O'lchovlarni ko'rib xulosa chiqaring.</li>
+                </ol>
+            </div>
+            <div class="lab-check">
+                <label for="mechAnswer">O'zini tekshirish: kuchli chayqatishda tezlanish odatda nechaga yaqin (m/s²)?</label>
+                <input id="mechAnswer" type="number" step="0.1" placeholder="Masalan 2.0">
+                <button id="mechCheckBtn" type="button">Tekshirish</button>
+                <p id="mechCheckResult" class="status"></p>
+            </div>
+            <div class="lab-save">
+                <input id="mechStudentName" type="text" placeholder="O'quvchi ismi (ixtiyoriy)">
+                <input id="mechNote" type="text" placeholder="Qisqa xulosa">
+                <button id="mechSaveBtn" type="button">Natijani saqlash</button>
+                <p id="mechSaveResult" class="status"></p>
+            </div>
             <button id="resetMechanics">Qayta boshlash</button>
             <p id="mechanicsStatus" class="status"></p>
         </section>
@@ -34,5 +54,6 @@
 {% include "labaratoriya/_lab_panel_readability.html" %}
 {% endblock %}
 {% block extra_js %}
+<script src="{% static 'labaratoriya/lab_session.js' %}?v=1"></script>
 <script src="{% static 'labaratoriya/mechanics.js' %}?v=10"></script>
 {% endblock %}
